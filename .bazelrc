@@ -312,10 +312,21 @@ common:openssl --build_tag_filters=-nofips
 
 
 #############################################################################
+# hardened allocator
+#############################################################################
+
+build:scudo --@envoy//bazel:scudo_allocator=true
+build:scudo --define tcmalloc=disabled
+build:scudo --linkopt=-fsanitize=scudo
+# Keep Envoy's existing dynamic symbol allowlist when Clang links the Scudo runtime.
+build:scudo --linkopt=-Wl,--no-export-dynamic
+
+#############################################################################
 # sanitizers
 #############################################################################
 
 # Common flags for sanitizers
+build:sanitizer --@envoy//bazel:sanitizer_preset=true
 build:sanitizer --define tcmalloc=disabled
 build:sanitizer --linkopt -ldl
 test:sanitizer --build_tests_only

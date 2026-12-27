@@ -667,6 +667,24 @@ The following optional features can be enabled on the Bazel build command-line:
 * Envoy is built using [`zlib-ng`](https://github.com/zlib-ng/zlib-ng), you can link an alternative implementation
   using e.g. `--@envoy//bazel:zlib=@zlib`. This would require registering the zlib repository with Bazel.
 
+## Building with Scudo
+
+Use `--config=scudo` to link the [Scudo hardened allocator](https://llvm.org/docs/ScudoHardenedAllocator.html)
+with Envoy's Linux x86-64 Clang toolchain.
+
+```sh
+bazel build -c opt --config=scudo //source/exe:envoy-static
+```
+
+Envoy C++ targets reject this configuration outside Linux x86-64 with Clang. The preset disables
+TCMalloc. Use it by itself, outside of other allocator or sanitizer configurations.
+
+Envoy logs a warning and ignores the `soft_memory_limit_bytes` and `max_per_cpu_cache_size_bytes`
+fields in `memory_allocator_manager` in Scudo builds. Local allocator statistics report zero.
+The `envoy.resource_monitors.fixed_heap` monitor uses those statistics and reports zero pressure.
+Use an allocator-independent monitor, such as the cgroup memory monitor in deployments with a
+configured cgroup memory limit.
+
 ## Enabling and disabling extensions
 
 Envoy uses a modular build which allows extensions to be removed if they are not needed or desired.

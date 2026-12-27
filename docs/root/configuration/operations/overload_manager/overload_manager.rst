@@ -237,7 +237,7 @@ Overload actions
     - Closes new connections on the listeners, in proportion to its state, as soon as they are
       accepted.
   * - ``envoy.overload_actions.shrink_heap``
-    - Releases free memory to the system, when saturated. See :ref:`below
+    - Requests memory release from supported allocators when saturated. See :ref:`below
       <config_overload_manager_shrink_heap>`.
   * - ``envoy.overload_actions.reduce_timeouts``
     - Shortens some timeouts, in proportion to its state. See :ref:`below
@@ -262,12 +262,13 @@ do not.
 Shrinking the heap
 ^^^^^^^^^^^^^^^^^^
 
-When saturated, ``envoy.overload_actions.shrink_heap`` releases free memory from the heap to the
-system, at an interval, which reduces fragmentation. It can be configured with a
+When saturated, ``envoy.overload_actions.shrink_heap`` periodically asks a supported allocator
+to release free heap memory to the system. In Scudo builds, Envoy leaves memory release to Scudo.
+The counter records how often the action runs. The action takes a
 :ref:`ShrinkHeapConfig <envoy_v3_api_msg_config.overload.v3.ShrinkHeapConfig>`:
 
 ``timer_interval``
-    How often to release memory. 10 seconds by default.
+    How often the action runs while saturated. 10 seconds by default.
 ``max_unfreed_memory_bytes``
     The threshold passed to tcmalloc's ``ReleaseMemoryToSystem()``. 100 MiB by default. Other
     allocators ignore it.
@@ -529,5 +530,5 @@ And:
   :widths: 1, 1, 2
 
   overload.refresh_interval_delay, Histogram, "The delay between refreshes of the resource monitors"
-  overload.envoy.overload_actions.shrink_heap.shrink_count, Counter, "How many times the heap was shrunk"
+  overload.envoy.overload_actions.shrink_heap.shrink_count, Counter, "How many times the heap shrink action ran"
   envoy.overload_actions.reset_high_memory_stream.count, Counter, "How many streams were reset"

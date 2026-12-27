@@ -360,7 +360,10 @@ modify different aspects of the server:
 
 .. http:get:: /memory
 
-  Prints current memory allocation / heap usage, in bytes. Useful in lieu of printing all ``/stats`` and filtering to get the memory-related statistics.
+  Prints allocator statistics in bytes. In Scudo builds, these fields report zero. During hot
+  restart, the ``server.memory_allocated`` gauge can still include the parent process's
+  reported allocation. Use operating system process or cgroup metrics to monitor actual memory
+  usage.
 
 .. http:get:: /memory/tcmalloc
 

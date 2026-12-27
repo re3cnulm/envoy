@@ -39,6 +39,8 @@ _LINUX_AARCH64 = Label("//bazel:linux_aarch64")
 _LINUX_X86_64_GCC = Label("//bazel:linux_x86_64_gcc")
 _NO_DEBUG_INFO = Label("//bazel:no_debug_info")
 _OPT_BUILD = Label("//bazel:opt_build")
+_SCUDO_ALLOCATOR_OFF = Label("//bazel:scudo_allocator_off")
+_SCUDO_ALLOCATOR_SUPPORTED = Label("//bazel:scudo_allocator_supported")
 _STATIC_STDLIB = Label("//bazel:static_stdlib")
 _TCMALLOC_ALL_LIBS = Label("//bazel:tcmalloc_all_libs")
 _TCMALLOC_LIB = Label("//bazel:tcmalloc_lib")
@@ -139,7 +141,13 @@ def envoy_copts(test = False):
            }) + select({
                _NO_DEBUG_INFO: ["-g0"],
                "//conditions:default": [],
-           }) + selects.with_or({
+           }) + select(
+               {
+                   _SCUDO_ALLOCATOR_OFF: [],
+                   _SCUDO_ALLOCATOR_SUPPORTED: [],
+               },
+               no_match_error = "The Scudo preset requires Linux x86-64, Clang, TCMalloc disabled, and no sanitizer preset.",
+           ) + selects.with_or({
                _DISABLE_TCMALLOC: ["-DABSL_MALLOC_HOOK_MMAP_DISABLE"],
                _DEBUG_TCMALLOC: ["-DENVOY_MEMORY_DEBUG_ENABLED=1", "-DGPERFTOOLS_TCMALLOC"],
                _GPERFTOOLS_TCMALLOC: ["-DGPERFTOOLS_TCMALLOC"],

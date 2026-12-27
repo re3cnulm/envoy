@@ -53,6 +53,13 @@ Detailed instructions
 Please see :repo:`developer use of CI Docker images <ci/README.md>` and :repo:`building Envoy with Bazel <bazel/README.md>`
 documentation for more information on performing manual builds.
 
+Building with Scudo
+-------------------
+
+Use ``--config=scudo`` with Envoy's Linux x86-64 Clang toolchain to select the Scudo
+hardened allocator. The :repo:`Bazel build guide <bazel/README.md#building-with-scudo>`
+covers heap metrics and overload monitoring with this configuration.
+
 Modifying Envoy
 ---------------
 

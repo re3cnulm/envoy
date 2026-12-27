@@ -356,6 +356,35 @@ config_setting(
     },
 )
 
+bool_flag(
+    name = "scudo_allocator",
+    build_setting_default = False,
+)
+
+bool_flag(
+    name = "sanitizer_preset",
+    build_setting_default = False,
+)
+
+config_setting(
+    name = "scudo_allocator_off",
+    flag_values = {":scudo_allocator": "false"},
+)
+
+config_setting(
+    name = "scudo_allocator_supported",
+    constraint_values = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:linux",
+    ],
+    define_values = {"tcmalloc": "disabled"},
+    flag_values = {
+        ":sanitizer_preset": "false",
+        ":scudo_allocator": "true",
+        "@bazel_tools//tools/cpp:compiler": "clang",
+    },
+)
+
 config_setting(
     name = "clang_pch_build",
     values = {"define": "ENVOY_CLANG_PCH=1"},
